@@ -35,13 +35,6 @@ struct Transform
     glm::vec3 scale = glm::vec3(1.0f);
 };
 
-enum class TransformTool {
-    SELECT = 0,
-    TRANSLATE = 1,
-    ROTATE = 2,
-    SCALE = 3
-};
-
 struct PhysicsBody
 {
     bool enabled = false;
@@ -99,7 +92,6 @@ struct Scene
 {
     EngineMode mode = EngineMode::EDIT;
     ViewportDebugMode debugView = ViewportDebugMode::LIT;
-    TransformTool activeTool = TransformTool::TRANSLATE;
     int selectedPropIndex = -1; //-1 means nothing selected
 
     //Built in editor asset vs external user project workspace assets

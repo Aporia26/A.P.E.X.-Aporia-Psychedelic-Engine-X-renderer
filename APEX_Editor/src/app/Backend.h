@@ -6,7 +6,9 @@
 #include "app/Log.h"
 #include "renderer/Renderer.h"
 #include "editor/ImGuiLayer.h"
-#include "editor/EditorUI.h"
+#include "editor/UI/MainMenuLogic.h"
+#include "editor/UI/MainMenuView.h"
+
 
 class Backend
 {
@@ -17,6 +19,8 @@ class Backend
     bool Init(int width, int height, const std::string& title);
     void Run();
     void Shutdown();
+
+    MainMenuBarActions BuildMenuBarActions();
 
     Scene& GetScene() { return m_Scene; }
     const Scene& GetScene() const { return m_Scene; }
@@ -31,7 +35,8 @@ class Backend
     AssetCache m_Assets;
      Renderer m_Renderer;
    ImGuiLayer m_ImGui;
-   EditorUI m_EditorUI;
+   MainMenuBarController m_MenuBarController; 
+   MainMenuBarView m_MenuBarView;
 
     glm::vec3 m_CameraPos = glm::vec3(0.0f, 2.0f, 6.0f);
     float m_Yaw = -90.0f;

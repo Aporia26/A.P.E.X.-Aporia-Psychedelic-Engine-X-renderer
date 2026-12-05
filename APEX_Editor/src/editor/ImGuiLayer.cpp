@@ -18,6 +18,7 @@ bool ImGuiLayer::Init(GLFWwindow* window, const char* glslVersion) {
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
+    EditorUITheme::ApplyGlassyDark();
 
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;

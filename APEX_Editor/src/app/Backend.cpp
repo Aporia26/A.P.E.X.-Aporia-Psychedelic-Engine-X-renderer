@@ -13,6 +13,33 @@ static glm::vec3 ComputeCameraFront(float yawDeg, float pitchDeg)
     return glm::normalize(front);
 }
 
+MainMenuBarActions Backend::BuildMenuBarActions() {
+    MainMenuBarActions actions;
+    actions.onNewScene = [this]() {
+        m_Scene.props.clear();
+        m_Scene.selectedPropIndex = -1;
+        APEX_INFO("[Editor] New scene cleared");
+    };
+    actions.onOpenProject = [this]() {
+        APEX_INFO("[Editor] Open project triggered");
+    };
+    actions.onSaveProject = [this]() {
+        APEX_INFO("[Editor] Save project triggered");
+    };
+    actions.onExit = [this]() {
+        glfwSetWindowShouldClose(m_Window.handle, GLFW_TRUE);
+    };
+    actions.onTogglePlayEdit = [this]() {
+        ToggleMode();
+    };
+    actions.onSetCameraView = [this](const glm::vec3& pos, float yawDeg, float pitchDeg) {
+        m_CameraPos = pos;
+        m_Yaw = yawDeg;
+        m_Pitch = pitchDeg;
+    };
+    return actions;
+}
+
 Backend::Backend(int width, int height, const std::string& title) 
 {
     Init(width, height, title);
@@ -158,6 +185,7 @@ void Backend::Run()
     if (!m_Initialized) return;
 
     double lastTime = glfwGetTime();
+    MainMenuBarActions menuActions = BuildMenuBarActions();
 
     while (!m_Window.ShouldClose()) 
     {
@@ -170,7 +198,10 @@ void Backend::Run()
  ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
         m_ImGui.BeginFrame();
 
-        //test debug
+        glm::vec3 camFront = ComputeCameraFront(m_Yaw, m_Pitch);
+        m_MenuBarView.Draw(m_Scene, camFront, m_MenuBarController, menuActions);
+
+        //test debug ui
         static float testSlider = 1.0f;
         static char testBuf[64] = "hello";
 
@@ -183,42 +214,25 @@ void Backend::Run()
         ImGui::InputText("Test Input", testBuf, sizeof(testBuf));
         ImGui::End();
         
-        //actual mainMenu bar
-        glm::vec3 front = ComputeCameraFront(m_Yaw, m_Pitch);
-
-        EditorActions actions;
-        actions.onTogglePlayEdit = [this]() { ToggleMode(); };
-        actions.onNewProject = [this]() {
-            m_Scene.props.clear();
-            m_Scene.selectedPropIndex = -1;
-            APEX_INFO("[Editor] Created new empty scene");
-        };
-        actions.onOpenProject = [this]() {
-            // Hook up portable-file-dialogues here when ready
-            APEX_INFO("[Editor] Open Project requested");
-        };
-        actions.onSaveProject = [this]() {
-            // Hook up scene serialization / portable-file-dialogues here when ready
-            APEX_INFO("[Editor] Save Project requested");
-        };
-        actions.onSnapViewDirection = [this](const glm::vec3& dir) {
-            glm::vec3 d = glm::normalize(dir);
-            m_Pitch = glm::degrees(std::asin(glm::clamp(d.y, -0.999f, 0.999f)));
-            m_Yaw   = glm::degrees(std::atan2(d.z, d.x));
-        };
-
-        m_EditorUI.DrawMainMenuAndToolbar(m_Scene, front, actions);
+       
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
         if (m_Window.input.keys[GLFW_KEY_ESCAPE]) 
         {
             glfwSetWindowShouldClose(m_Window.handle, true);
         }
 
-        if (m_Window.input.tabPressed && !m_ImGui.WantsKeyboard()) 
-        {
-            ToggleMode();
-        }
+        m_MenuBarController.HandleModeHotkey(
+            m_ImGui.WantsKeyboard(),
+            m_Window.input.tabPressed,
+            menuActions
+        );
+
+      // if (m_Window.input.tabPressed && !m_ImGui.WantsKeyboard()) 
+      // {
+      //     ToggleMode();
+      // }
 
         UpdateCamera(dt);
         RenderFrame();
